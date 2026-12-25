@@ -5,7 +5,7 @@
     <div class="az-console-cell">
       <p class="az-panel-label">开赛计时</p>
       <div class="az-timer-display az-num" :class="'is-' + timer.kind">{{ timer.text }}</div>
-      <div class="az-timer-meta">{{ startLabel }}</div>
+      <div class="az-timer-meta">{{ meta.startTimeLabel }}</div>
     </div>
 
     <!-- 直播覆盖 -->
@@ -13,12 +13,12 @@
       <p class="az-panel-label">直播覆盖</p>
       <p class="az-cover-stat">
         <span class="az-cover-num az-num">{{ displayStream }}</span>
-        <span class="az-cover-total"> / {{ coverage?.totalPlayers ?? 0 }}</span>
+        <span class="az-cover-total"> / {{ coverage.totalPlayers }}</span>
       </p>
       <p class="az-cover-label">名选手直播中</p>
       <p class="az-cover-stat">
         <span class="az-cover-num az-num">{{ displayTeams }}</span>
-        <span class="az-cover-total"> / {{ teamCount ?? 0 }}</span>
+        <span class="az-cover-total"> / {{ teamCount }}</span>
       </p>
       <p class="az-cover-label">支队伍有在线视角</p>
     </div>
@@ -26,40 +26,30 @@
     <!-- 合作转播台 -->
     <div class="az-console-cell">
       <p class="az-panel-label">合作转播台</p>
-      <BroadcastItem v-for="(b, i) in visibleBroadcasters" :key="b.id" :broadcaster="b" :index="i" />
-      <button v-if="broadcasters.length > BROADCAST_PREVIEW_LIMIT" type="button" class="az-expand" id="expandBroadcast" @click="emit('open-broadcast')">
-        展开全部 {{ broadcasters.length }} 个转播台
+      <BroadcastItem v-for="(b, i) in broadcasters.preview" :key="b.id" :broadcaster="b" :index="i" />
+      <button v-if="broadcasters.hasMore" type="button" class="az-expand" id="expandBroadcast" @click="emit('open-broadcast')">
+        展开全部 {{ broadcasters.total }} 个转播台
       </button>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { useTimer } from '../composables/useTimer.js'
-import { prefersReducedMotion } from '../utils/motion'
-import { formatStartLabel } from '../utils/time'
+import { onMounted, onUnmounted, ref, watch } from 'vue'
+import { useTimer } from '../../../composables/useTimer.js'
+import { prefersReducedMotion } from '../composables/motion'
 import BroadcastItem from './BroadcastItem.vue'
-import { BROADCAST_PREVIEW_LIMIT, selectPreviewBroadcasters } from '../domain/broadcast'
-import type { Coverage } from '../types'
-import type { Broadcaster, Meta } from '../../types/race-data'
+import type { BroadcastersView, PageMetaView, RankingViews } from '../../../data'
 
 const props = defineProps<{
-  startTime: string
-  status: Meta['status']
-  coverage?: Coverage
-  teamCount?: number
-  broadcasters: Broadcaster[]
+  meta: PageMetaView
+  coverage: RankingViews['coverage']
+  teamCount: number
+  broadcasters: BroadcastersView
 }>()
 const emit = defineEmits<{ (e: 'open-broadcast'): void }>()
 
-const { timer } = useTimer(() => ({ status: props.status, startTime: props.startTime }))
-
-// "-" 是 schema 里「开赛时间未知」的占位符；直接 slice 会显示成 "- 起"。
-const startLabel = computed(() => formatStartLabel(props.startTime))
-
-/** 控制台仅展示前 3 个转播台，其余进入弹窗 */
-const visibleBroadcasters = computed(() => selectPreviewBroadcasters(props.broadcasters))
+const { timer } = useTimer(() => ({ status: props.meta.status, startTime: props.meta.startTime }))
 
 // 数字滚动动画（尊重 reduced-motion）；coverage 变化时从当前值续加到新目标
 const COVERAGE_ANIM_MS = 700
@@ -67,7 +57,7 @@ const displayStream = ref(0)
 const displayTeams = ref(0)
 let raf = 0
 
-function animateCoverage(target: Coverage): void {
+function animateCoverage(target: RankingViews['coverage']): void {
   if (raf !== 0) {
     cancelAnimationFrame(raf)
     raf = 0
@@ -100,12 +90,8 @@ function animateCoverage(target: Coverage): void {
   raf = requestAnimationFrame(tick)
 }
 
-onMounted(() => {
-  if (props.coverage) animateCoverage(props.coverage)
-})
-watch(() => props.coverage, (coverage) => {
-  if (coverage) animateCoverage(coverage)
-})
+onMounted(() => animateCoverage(props.coverage))
+watch(() => props.coverage, animateCoverage)
 onUnmounted(() => {
   if (raf !== 0) cancelAnimationFrame(raf)
   raf = 0

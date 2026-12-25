@@ -1,6 +1,6 @@
 import { onMounted, onUnmounted, watch } from 'vue'
-import { useScrollY } from './useScroll'
-import { prefersReducedMotion } from '../utils/motion'
+import { useScrollY } from '../../../composables/useScroll'
+import { prefersReducedMotion } from './motion'
 
 interface NavLink {
   el: Element

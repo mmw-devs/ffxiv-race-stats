@@ -32,7 +32,7 @@
 
 <script setup lang="ts">
 import { computed, watch, nextTick, onUnmounted, ref } from 'vue'
-import { lockPageScroll, unlockPageScroll } from '../utils/scrollLock'
+import { lockPageScroll, unlockPageScroll } from '../composables/scrollLock'
 
 const props = defineProps<{
   open: boolean

@@ -1,5 +1,5 @@
 import { onUnmounted } from 'vue'
-import { prefersReducedMotion } from '../utils/motion'
+import { prefersReducedMotion } from './motion'
 
 /**
  * 滚动入场：给 `.reveal` 元素注册 IntersectionObserver，进入视口后加 `.in-view`。

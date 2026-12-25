@@ -1,6 +1,6 @@
 ---
 // BaseLayout.astro — 全局布局
-// 承载 HTML head、页面骨架与全局样式入口；token / 组件样式在 src/styles/*.css。
+// 承载 HTML head、页面骨架与应用外壳样式入口；版式设计样式随版式组件加载。
 // 所有 Vue 组件输出 .az-* 标记，保证单一设计源。
 // 首页大屏：底部宽幅视频带（浏览器本地播放）+ 标题浮层。
 import { createHash } from 'node:crypto'
@@ -8,7 +8,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Seo } from '../../types/race-data'
 import { DATA_BUILD_DATA_PATH, DATA_BUILD_META_PATH } from '../../shared/data-path.mjs'
-import '../styles/global.css'
+import '../styles/app.css'
 
 // 方案 A：head 是构建时快照。
 // - 没有 .astro-data：普通 build / build-verify，使用通用 fallback；

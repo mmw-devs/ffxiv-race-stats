@@ -13,8 +13,8 @@
         <video
           v-show="!videoFailed"
           class="az-hero-shot"
-          :src="media.heroVideo"
-          :poster="media.heroPoster"
+          :src="hero.media.video"
+          :poster="hero.media.poster"
           @error="onVideoError"
           autoplay
           muted
@@ -35,7 +35,7 @@
             <!-- 第二行：主标题 + LIVE 徽标（绝对定位，不参与居中宽度计算） -->
             <h1 class="az-title" data-hero style="--rd: 0.18s">
               <span class="az-title-text">{{ meta.eventName }}</span>
-              <span v-if="isLive" class="az-live-pill az-live-lg">
+              <span v-if="hero.isLive" class="az-live-pill az-live-lg">
                 <span class="az-live-dot" aria-hidden="true"></span>LIVE
               </span>
             </h1>
@@ -62,13 +62,13 @@
             </div>
             <div class="az-notices-scroll">
               <div class="az-notices-track" :style="rollStyle">
-                <NoticeItem v-for="(n, i) in notices" :key="'a' + i" :text="n" />
-                <template v-if="notices.length > 0">
-                  <NoticeItem v-for="(n, i) in notices" :key="'b' + i" :text="n" aria-hidden="true" />
+                <NoticeItem v-for="(n, i) in notices.items" :key="'a' + i" :text="n.text" />
+                <template v-if="notices.hasItems">
+                  <NoticeItem v-for="(n, i) in notices.items" :key="'b' + i" :text="n.text" aria-hidden="true" />
                 </template>
               </div>
             </div>
-            <button v-if="notices.length > 0" type="button" class="az-expand" @click="emit('open-notices')">查看全部 {{ notices.length }} 条</button>
+            <button v-if="notices.hasItems" type="button" class="az-expand" @click="emit('open-notices')">查看全部 {{ notices.count }} 条</button>
           </div>
         </div>
       </div>
@@ -79,18 +79,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import NoticeItem from './NoticeItem.vue'
-import { selectIsLive } from '../selectors'
-import type { Hero, Media, Meta } from '../../types/race-data'
+import type { HeroView, NoticesView, PageMetaView } from '../../../data'
 
 const props = defineProps<{
-  meta: Meta
-  notices: string[]
-  hero: Hero
-  media: Media
+  meta: PageMetaView
+  notices: NoticesView
+  hero: HeroView
 }>()
 const emit = defineEmits<{ (e: 'open-notices'): void }>()
-
-const isLive = computed(() => selectIsLive(props.meta.status))
 
 // 视频加载失败时隐藏 video，用静态海报作为背景兜底（不引入小视频回退）
 const videoFailed = ref(false)
@@ -98,11 +94,11 @@ function onVideoError(): void {
   videoFailed.value = true
 }
 const heroFallbackStyle = computed(() => ({
-  background: `url(${props.media.heroPoster}) center / cover no-repeat`,
+  background: `url(${props.hero.media.poster}) center / cover no-repeat`,
 }))
 
 /** 公告滚动速度：条目越多跑完一轮越慢 */
 const rollStyle = computed<Record<string, string>>(() => ({
-  '--roll-duration': Math.max(18, props.notices.length * 3.2) + 's',
+  '--roll-duration': Math.max(18, props.notices.items.length * 3.2) + 's',
 }))
 </script>

@@ -14,7 +14,7 @@
           </svg>
           <span class="az-num">{{ timer.text }}</span>
         </span>
-        <span v-if="isLive" class="az-live-pill">
+        <span v-if="meta.isLive" class="az-live-pill">
           <span class="az-live-dot" aria-hidden="true"></span>LIVE
         </span>
       </span>
@@ -24,18 +24,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useTimer } from '../composables/useTimer.js'
-import { useScrolledPast } from '../composables/useScroll'
-import { selectIsLive } from '../selectors'
+import { useTimer } from '../../../composables/useTimer.js'
+import { useScrolledPast } from '../../../composables/useScroll'
 import { SECTIONS } from '../sections'
-import type { Meta } from '../../types/race-data'
+import type { PageMetaView } from '../../../data'
 
-const props = defineProps<{ startTime: string; status: Meta['status'] }>()
+const props = defineProps<{ meta: PageMetaView }>()
 const emit = defineEmits<{ (e: 'open-rules'): void }>()
 
-const { timer } = useTimer(() => props)
-const isLive = computed(() => selectIsLive(props.status))
+const { timer } = useTimer(() => ({ status: props.meta.status, startTime: props.meta.startTime }))
 
 // 滚动超过 12px 后给导航加背景/阴影（is-scrolled class）；与 BackToTop 共享滚动监听
 const scrolled = useScrolledPast(12)

@@ -15,8 +15,8 @@
 </template>
 
 <script setup lang="ts">
-import { useScrolledPast } from '../composables/useScroll'
-import { prefersReducedMotion } from '../utils/motion'
+import { useScrolledPast } from '../../../composables/useScroll'
+import { prefersReducedMotion } from '../composables/motion'
 
 /** 滚动超过该距离后显示回顶按钮；与 NavBar 共享滚动监听 */
 const SHOW_AFTER = 400

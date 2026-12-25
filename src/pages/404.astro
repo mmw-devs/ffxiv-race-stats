@@ -19,41 +19,41 @@ import BaseLayout from '../layouts/BaseLayout.astro'
     gap: 12px;
     max-width: 720px;
     margin: 0 auto;
-    padding: 0 var(--gutter);
+    padding: 0 var(--gutter, clamp(20px, 4vw, 44px));
   }
 
   .az-404__code {
     margin: 0;
-    font-family: var(--font-tech);
+    font-family: var(--font-tech, ui-monospace, monospace);
     font-size: clamp(64px, 14vw, 160px);
     line-height: 0.9;
-    color: var(--accent-bright);
+    color: var(--accent-bright, oklch(0.66 0.2 28));
     letter-spacing: -0.04em;
   }
 
   .az-404__title {
     margin: 0;
-    font-family: var(--font-display);
+    font-family: var(--font-display, Georgia, serif);
     font-size: clamp(28px, 4vw, 44px);
     font-weight: 500;
-    color: var(--fg);
+    color: var(--fg, oklch(0.986 0.004 210));
   }
 
   .az-404__hint {
     margin: 0;
-    color: var(--muted);
+    color: var(--muted, oklch(0.80 0.016 210));
     font-size: 16px;
   }
 
   .az-404__link {
     margin-top: 12px;
-    color: var(--fg);
+    color: var(--fg, oklch(0.986 0.004 210));
     text-decoration: none;
-    border-bottom: 1px solid var(--border-2);
+    border-bottom: 1px solid var(--border-2, rgba(255, 255, 255, 0.26));
     padding-bottom: 2px;
   }
 
   .az-404__link:hover {
-    border-bottom-color: var(--fg);
+    border-bottom-color: var(--fg, oklch(0.986 0.004 210));
   }
 </style>

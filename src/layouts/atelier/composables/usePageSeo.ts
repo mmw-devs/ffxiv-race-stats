@@ -1,5 +1,7 @@
 import { toValue, watch, type MaybeRefOrGetter } from 'vue'
-import type { Seo } from '../../types/race-data'
+import type { PageMetaView } from '../../../data'
+
+type Seo = PageMetaView['seo']
 
 function upsertMeta(attr: 'name' | 'property', key: string, value: string | undefined): void {
   if (typeof document === 'undefined') return

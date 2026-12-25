@@ -8,13 +8,12 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useNow } from '../composables/useNow'
-import { selectSyncLineView } from '../selectors'
-import type { Meta } from '../../types/race-data'
-import type { RaceSyncState } from '../composables/useRaceData'
+import { useNow } from '../../../composables/useNow'
+import type { RaceSyncState } from '../../../composables/useRaceData'
+import { selectSyncLineView, type PageMetaView } from '../../../data'
 
 const props = defineProps<{
-  status: Meta['status']
+  status: PageMetaView['status']
   startTime: string
   sync: RaceSyncState
 }>()

@@ -15,17 +15,20 @@
       :aria-expanded="expanded"
       @click="toggle"
     >
-      {{ expanded ? '收起' : '展开全部 ' + sponsors.length + ' 家赞助商' }}
+      {{ expanded ? '收起' : '展开全部 ' + sponsors.count + ' 家赞助商' }}
     </button>
   </div>
 </template>
 
 <script setup lang="ts">
-import { useExpandableList } from '../composables/useExpandableList'
-import type { Sponsor } from '../types'
+import { useExpandableList } from '../../../composables/useExpandableList'
+import type { SponsorsView } from '../../../data'
 
-const props = defineProps<{ sponsors: Sponsor[] }>()
+const props = defineProps<{ sponsors: SponsorsView }>()
 
 // 默认只展示前 10 家，展开后全量
-const { expanded, canExpand, visibleItems: visibleSponsors, toggle } = useExpandableList(() => props.sponsors, 10)
+const { expanded, canExpand, visibleItems: visibleSponsors, toggle } = useExpandableList(
+  () => props.sponsors.items,
+  10
+)
 </script>

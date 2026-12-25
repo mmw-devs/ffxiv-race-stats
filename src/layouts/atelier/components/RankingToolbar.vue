@@ -10,8 +10,8 @@
         class="az-dungeon-tab"
         :class="{ 'is-active': selected === tab.id }"
         :aria-pressed="selected === tab.id"
-        :title="`${tab.name} · ${tab.count} 队当前在此层`"
-        :aria-label="`${tab.name}，${tab.count} 队当前在此层`"
+        :title="tab.title"
+        :aria-label="tab.ariaLabel"
         @click="emit('select', tab.id)"
       >
         <span class="az-dungeon-id">{{ tab.id }}</span>
@@ -23,10 +23,10 @@
 </template>
 
 <script setup lang="ts">
-import type { DungeonTab } from '../domain/dungeon'
+import type { RankTabView } from '../../../data'
 
 defineProps<{
-  tabs: DungeonTab[]
+  tabs: RankTabView[]
   selected: string | null
 }>()
 
