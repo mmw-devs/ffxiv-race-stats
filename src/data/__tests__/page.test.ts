@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import type { RaceData } from '../../types'
 import { createPageView, selectNewsView } from '../page'
+import { formatLocalDateTime } from '../../utils/time'
 
 const FIXTURE_DIR = fileURLToPath(
   new URL('../../../agent-src/scripts/__tests__/fixtures/valid/', import.meta.url)
@@ -76,7 +77,7 @@ describe('createPageView', () => {
   })
 
   it('selectNewsView 把时间格式化为 timeText，不依赖模板再解析', () => {
-    const now = new Date(2026, 5, 10, 12, 30, 0).getTime()
+    const now = Date.UTC(2026, 5, 10, 4, 30, 0)
     const view = selectNewsView(
       {
         items: [
@@ -89,6 +90,6 @@ describe('createPageView', () => {
       now
     )
     expect(view.items[0].timeText).toBe('1 分钟前')
-    expect(view.items[1].timeText).toBe('2026-06-09 08:00')
+    expect(view.items[1].timeText).toBe(formatLocalDateTime(new Date('2026-06-09T00:00:00Z')))
   })
 })
