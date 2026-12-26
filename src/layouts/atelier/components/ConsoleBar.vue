@@ -1,0 +1,99 @@
+<!-- ConsoleBar.vue — 控制台三格（计时 / 直播覆盖 / 转播台） -->
+<template>
+  <div class="az-console reveal">
+    <!-- 开赛计时 -->
+    <div class="az-console-cell">
+      <p class="az-panel-label">开赛计时</p>
+      <div class="az-timer-display az-num" :class="'is-' + timer.kind">{{ timer.text }}</div>
+      <div class="az-timer-meta">{{ meta.startTimeLabel }}</div>
+    </div>
+
+    <!-- 直播覆盖 -->
+    <div class="az-console-cell">
+      <p class="az-panel-label">直播覆盖</p>
+      <p class="az-cover-stat">
+        <span class="az-cover-num az-num">{{ displayStream }}</span>
+        <span class="az-cover-total"> / {{ coverage.totalPlayers }}</span>
+      </p>
+      <p class="az-cover-label">名选手直播中</p>
+      <p class="az-cover-stat">
+        <span class="az-cover-num az-num">{{ displayTeams }}</span>
+        <span class="az-cover-total"> / {{ teamCount }}</span>
+      </p>
+      <p class="az-cover-label">支队伍有在线视角</p>
+    </div>
+
+    <!-- 合作转播台 -->
+    <div class="az-console-cell">
+      <p class="az-panel-label">合作转播台</p>
+      <BroadcastItem v-for="(b, i) in broadcasters.preview" :key="b.id" :broadcaster="b" :index="i" />
+      <button v-if="broadcasters.hasMore" type="button" class="az-expand" id="expandBroadcast" @click="emit('open-broadcast')">
+        展开全部 {{ broadcasters.total }} 个转播台
+      </button>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { onMounted, onUnmounted, ref, watch } from 'vue'
+import { useTimer } from '../../../composables/useTimer.js'
+import { prefersReducedMotion } from '../composables/motion'
+import BroadcastItem from './BroadcastItem.vue'
+import type { BroadcastersView, PageMetaView, RankingViews } from '../../../data'
+
+const props = defineProps<{
+  meta: PageMetaView
+  coverage: RankingViews['coverage']
+  teamCount: number
+  broadcasters: BroadcastersView
+}>()
+const emit = defineEmits<{ (e: 'open-broadcast'): void }>()
+
+const { timer } = useTimer(() => ({ status: props.meta.status, startTime: props.meta.startTime }))
+
+// 数字滚动动画（尊重 reduced-motion）；coverage 变化时从当前值续加到新目标
+const COVERAGE_ANIM_MS = 700
+const displayStream = ref(0)
+const displayTeams = ref(0)
+let raf = 0
+
+function animateCoverage(target: RankingViews['coverage']): void {
+  if (raf !== 0) {
+    cancelAnimationFrame(raf)
+    raf = 0
+  }
+
+  if (prefersReducedMotion()) {
+    displayStream.value = target.streamingPlayers
+    displayTeams.value = target.teamsWithCoverage
+    return
+  }
+
+  const fromStream = displayStream.value
+  const fromTeams = displayTeams.value
+  const start = performance.now()
+
+  function tick(now: number): void {
+    const progress = Math.min((now - start) / COVERAGE_ANIM_MS, 1)
+    const eased = 1 - (1 - progress) * (1 - progress)
+    displayStream.value = Math.round(fromStream + (target.streamingPlayers - fromStream) * eased)
+    displayTeams.value = Math.round(fromTeams + (target.teamsWithCoverage - fromTeams) * eased)
+    if (progress < 1) {
+      raf = requestAnimationFrame(tick)
+    } else {
+      displayStream.value = target.streamingPlayers
+      displayTeams.value = target.teamsWithCoverage
+      raf = 0
+    }
+  }
+
+  raf = requestAnimationFrame(tick)
+}
+
+onMounted(() => animateCoverage(props.coverage))
+watch(() => props.coverage, animateCoverage)
+onUnmounted(() => {
+  if (raf !== 0) cancelAnimationFrame(raf)
+  raf = 0
+})
+</script>

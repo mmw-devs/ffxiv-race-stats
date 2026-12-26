@@ -5,13 +5,13 @@ import {
   selectFolio,
   selectIsLive,
   selectPhaseView,
-  selectRankMedal,
+  selectRankTier,
   selectRankingBadge,
   selectRankingEmptyText,
   selectRegionView,
   selectSyncLineView,
   selectTimerView,
-} from '../selectors'
+} from '../data'
 
 const multiDungeon = [
   { id: 'M1S', name: '阿罗阿罗岛' },
@@ -48,49 +48,49 @@ describe('selectCopyrightYear', () => {
   })
 })
 
-describe('selectRankMedal', () => {
-  it('前三名给奖牌色，其余为空', () => {
-    expect(selectRankMedal(1)).toBe('n1')
-    expect(selectRankMedal(2)).toBe('n2')
-    expect(selectRankMedal(3)).toBe('n3')
-    expect(selectRankMedal(4)).toBe('')
+describe('selectRankTier', () => {
+  it('前三名给奖牌语义，其余为空', () => {
+    expect(selectRankTier(1)).toBe('gold')
+    expect(selectRankTier(2)).toBe('silver')
+    expect(selectRankTier(3)).toBe('bronze')
+    expect(selectRankTier(4)).toBeNull()
   })
 })
 
 describe('selectRegionView', () => {
-  it('区服转小写 class，空值显示 ?? 且不加色', () => {
-    expect(selectRegionView('JP')).toEqual({ label: 'JP', className: 'rg-jp' })
-    expect(selectRegionView('')).toEqual({ label: '??', className: '' })
+  it('区服转小写键，空值显示 ?? 且不带键', () => {
+    expect(selectRegionView('JP')).toEqual({ label: 'JP', key: 'jp' })
+    expect(selectRegionView('')).toEqual({ label: '??', key: null })
   })
 })
 
 describe('selectPhaseView', () => {
-  it('多副本显示副本前缀，class 只取 stage', () => {
+  it('多副本显示副本前缀，tone 只取 stage', () => {
     expect(selectPhaseView('M1S-P4', multiDungeon)).toEqual({
       label: 'M1S · P4',
-      className: 'p4',
+      tone: 'p4',
     })
     expect(selectPhaseView('M2S-CLEAR', multiDungeon)).toEqual({
       label: 'M2S · CLEAR',
-      className: 'clear',
+      tone: 'clear',
     })
   })
 
   it('单副本只显示阶段', () => {
-    expect(selectPhaseView('P4', [multiDungeon[0]])).toEqual({ label: 'P4', className: 'p4' })
+    expect(selectPhaseView('P4', [multiDungeon[0]])).toEqual({ label: 'P4', tone: 'p4' })
   })
 
-  it('P5+ 使用 late class，非法阶段不产生 class', () => {
-    expect(selectPhaseView('M1S-P5', multiDungeon)).toEqual({ label: 'M1S · P5', className: 'late' })
-    expect(selectPhaseView('M1S-P99', multiDungeon)).toEqual({ label: 'M1S · P99', className: 'late' })
-    expect(selectPhaseView('M1S-FINAL', multiDungeon)).toEqual({ label: 'M1S · FINAL', className: '' })
+  it('P5+ 使用 late tone，非法阶段不产生 tone', () => {
+    expect(selectPhaseView('M1S-P5', multiDungeon)).toEqual({ label: 'M1S · P5', tone: 'late' })
+    expect(selectPhaseView('M1S-P99', multiDungeon)).toEqual({ label: 'M1S · P99', tone: 'late' })
+    expect(selectPhaseView('M1S-FINAL', multiDungeon)).toEqual({ label: 'M1S · FINAL', tone: null })
   })
 
   it('按副本聚焦时去掉同副本前缀', () => {
-    expect(selectPhaseView('M1S-P4', multiDungeon, 'M1S')).toEqual({ label: 'P4', className: 'p4' })
+    expect(selectPhaseView('M1S-P4', multiDungeon, 'M1S')).toEqual({ label: 'P4', tone: 'p4' })
     expect(selectPhaseView('M2S-CLEAR', multiDungeon, 'M1S')).toEqual({
       label: 'M2S · CLEAR',
-      className: 'clear',
+      tone: 'clear',
     })
   })
 })
@@ -263,12 +263,12 @@ describe('selectRankingBadge', () => {
   it('未开赛种子序、已结束最终成绩、进行中无徽标', () => {
     expect(selectRankingBadge('upcoming')).toEqual({
       label: '种子序',
-      className: 'seed',
+      tone: 'seed',
       note: '未开赛，名次不代表比赛成绩',
     })
     expect(selectRankingBadge('ended')).toEqual({
       label: '最终成绩',
-      className: 'final',
+      tone: 'final',
       note: '赛事已结束',
     })
     expect(selectRankingBadge('live')).toBeNull()

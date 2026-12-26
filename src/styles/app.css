@@ -1,0 +1,62 @@
+/* 应用外壳样式：reset、应用状态与页面骨架；视觉设计系统随各版式隔离。 */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg, #15171d);
+  color: var(--fg, #f5f5f5);
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+.az-noscript {
+  padding: 12px clamp(20px, 4vw, 44px);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 12px;
+  color: var(--fg, #f5f5f5);
+  background: color-mix(in oklch, var(--warn, #f2b84b) 12%, var(--surface, #252830));
+  border-bottom: 1px solid var(--border, rgba(255, 255, 255, 0.13));
+}
+
+.az-progress {
+  position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 90;
+  pointer-events: none;
+}
+.az-progress::before {
+  content: ''; position: absolute; inset: 0;
+  background: var(--accent, oklch(46% 0.14 30));
+  transform: scaleX(var(--progress, 0));
+  transform-origin: 0 50%;
+}
+
+.az-loading {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 60vh;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 13px; letter-spacing: 0.1em;
+  color: var(--muted, #b0b4bd);
+}
+.az-error {
+  margin: 24px clamp(20px, 4vw, 44px);
+  padding: 16px 20px;
+  border: 2px solid var(--live, oklch(0.63 0.19 26));
+  background: var(--surface, #252830);
+  color: var(--fg, #f5f5f5);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 13px;
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+}
+.az-error strong { font-weight: 700; letter-spacing: 0.04em; }
+.az-error p { margin: 0; flex: 1; min-width: 200px; color: var(--muted, #b0b4bd); }
+.az-error-reload {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11px; letter-spacing: 0.06em;
+  padding: 6px 14px;
+  border: 1px solid var(--fg, #f5f5f5);
+  background: var(--fg, #f5f5f5);
+  color: var(--bg, #15171d);
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+}
+.az-error-reload:hover { background: var(--bg, #15171d); color: var(--fg, #f5f5f5); }

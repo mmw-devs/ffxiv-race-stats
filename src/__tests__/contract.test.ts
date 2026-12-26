@@ -5,7 +5,7 @@ import { Script } from 'node:vm'
 import Ajv2020 from 'ajv/dist/2020.js'
 import { describe, expect, it } from 'vitest'
 import { validateRaceData } from '../utils/validateRaceData'
-import { SECTIONS } from '../sections'
+import { SECTION_IDS } from '../data/sections'
 import { PHASE_PATTERN_SOURCE } from '../../agent-src/shared/stage.mjs'
 
 const SCHEMA_DIR = fileURLToPath(new URL('../../agent-src/schema/', import.meta.url))
@@ -120,8 +120,8 @@ describe('schema / validateRaceData contract', () => {
     expect(phasePattern).toBe(PHASE_PATTERN_SOURCE)
   })
 
-  it('SECTIONS 与 sections.schema.json 键一致', () => {
+  it('SECTION_IDS 与 sections.schema.json 键一致', () => {
     const sectionsSchema = readSchema<{ required: string[] }>('sections.schema.json')
-    expect([...SECTIONS.map((section) => section.id)].sort()).toEqual([...sectionsSchema.required].sort())
+    expect([...SECTION_IDS].sort()).toEqual([...sectionsSchema.required].sort())
   })
 })
